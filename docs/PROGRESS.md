@@ -2,7 +2,28 @@
 
 ## Current state
 
-P1-03 evaluation complete on Windows 11, 30 December 2026, Codex. Next is P1-04. No commits made. Repository has no baseline commit and origin/main is reported gone. Preserve untracked files.
+Handover checked 30 December 2026. Branch main is pushed to origin/main at 5a420bd. One intentionally untracked file remains: backend/requirements-stt.lock. It contains the approved Faster Whisper evaluation dependency set and was omitted from the commit at the user's request. P1-04 is next.
+
+### Resume guide, 30 December 2026
+
+Start from the synced project root. A new assistant should read AGENTS.md, README.md and this file, then inspect Git status and the latest commit. Preserve untracked local files. Continue ticket P1-04 only. Work autonomously and test each ticket. Ask only for an unresolved material decision, security blocker, cost, destructive operation or genuine dependency. Use synthetic fixtures. Keep model weights, generated audio, runtime archives, local databases and session tokens out of Git.
+
+As checked, branch main tracks origin/main at 5a420bd. The one untracked backend/requirements-stt.lock was deliberately omitted on the user's instruction to exclude questionable items. Review it separately before staging. Model weights and generated audio are ignored under models/ and runtime/.
+
+On this PC, double-click Try Life in Eight Songs.cmd. Keep both windows open and enter the per-run token shown in the backend terminal. Use fictional project details and synthetic audio.
+
+For a clean environment, run from the repository root.
+
+```powershell
+powershell -NoProfile -File scripts/setup.ps1
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-stt.lock
+.\.venv\Scripts\python.exe scripts/setup-stt.py
+.\.venv\Scripts\python.exe scripts/setup-tts.py
+.\.venv\Scripts\python.exe scripts/prepare-presenters.py
+powershell -NoProfile -File scripts/test.ps1
+```
+
+The STT lockfile is intentionally absent from the pushed commit. The command above only works where the local untracked file is available. Review and pin a complete approved lock before making fresh setup reproducible. Optional LLM setup and benchmarks do not change the mock application default.
 
 ### Presenter choice and local trial, 30 December 2026
 
@@ -26,7 +47,7 @@ powershell -NoProfile -File scripts/test.ps1
 
 Four CPU threads, 24 kHz mono, 24 clips in total. Startup 1.03 s. Median render time per line 1.406 s (1.14 to 1.676 s). All clips non-silent and below digital peak after peak normalization. Three identical approved lines combined per voice with two 500 ms gaps. Faster Whisper base.en recognised 26/26 words for each voice ignoring case, punctuation and numeric formatting. Python socket and DNS guard active. No subjective listening score. Durations including pauses in seconds: Alice 10.30, Emma 10.43, Isabella 10.75, Lily 10.57, Daniel 10.15, Fable 10.82, George 11.32, Lewis 11.43. Local standalone file runtime/voices/listen.html embeds all samples. No automatic upload. Initial Playwright replay assertion conflicted with the page CSP. Changed the test to a function, kept CSP and passed Chrome playback, switching, shortlist and replay. 51 pytest, clean Flutter analysis and four widgets passed.
 
-Fixed phonetic sequences cover six reviewed lines including all three mock questions. Unknown text and voices rejected. Inference failure returns the exact text with no replacement voice. Human voice preference pending. P1-04 needs a text-to-phoneme solution for dynamic questions. Suggested local evaluation of eSpeak NG and phonemizer subject to explicit approval of additional GPL dependencies. No redistribution clearance, real guest testing or speech pipeline integration claimed.
+Fixed phonetic sequences cover six reviewed lines including all three mock questions. Unknown text and voices rejected. Inference failure returns the exact text with no replacement voice. Owner selected Lily (female) and Lewis (male) as the initial options. P1-04 needs a text-to-phoneme solution for dynamic questions. Suggested local evaluation of eSpeak NG and phonemizer subject to explicit approval of additional GPL dependencies. No redistribution clearance, real guest testing or speech pipeline integration claimed.
 
 ### P1-02 local transcription evaluation, 30 December 2026, Codex
 
