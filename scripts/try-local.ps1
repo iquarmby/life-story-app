@@ -29,10 +29,22 @@ for ($i=0; $i -lt 25; $i++) {
 if (!$ready) { throw 'Backend did not start. Check the backend window.' }
 Start-Process -FilePath $python -WorkingDirectory $root -ArgumentList '-m http.server 5173 --bind 127.0.0.1 --directory app/build/web' -NoNewWindow -PassThru | ForEach-Object {
     $server = $_
-    Start-Sleep -Seconds 1
-    if ($server.HasExited) { throw 'Web server did not start.' }
+    $ready = $false
+    for ($i=0; $i -lt 30; $i++) {
+        Start-Sleep -Milliseconds 300
+        if ($server.HasExited) { throw 'Web server stopped before the page loaded.' }
+        try {
+            $page = Invoke-WebRequest -Uri 'http://localhost:5173/' -TimeoutSec 2
+            $bootstrap = Invoke-WebRequest -Uri 'http://localhost:5173/flutter_bootstrap.js' -TimeoutSec 2
+            if ($page.StatusCode -eq 200 -and $bootstrap.StatusCode -eq 200 -and $page.Content.Contains('flutter_bootstrap.js')) {
+                $ready = $true
+                break
+            }
+        } catch { }
+    }
+    if (!$ready) { throw 'The local web page did not become ready. Close both windows and try again.' }
     $chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
-    if (Test-Path -LiteralPath $chrome) { Start-Process -FilePath $chrome -ArgumentList 'http://localhost:5173/' }
+    if (Test-Path -LiteralPath $chrome) { Start-Process -FilePath $chrome -ArgumentList '--new-window','http://localhost:5173/' }
     else { Start-Process 'http://localhost:5173/' }
     $server.WaitForExit()
 }

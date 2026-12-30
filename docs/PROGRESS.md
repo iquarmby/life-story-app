@@ -25,6 +25,10 @@ powershell -NoProfile -File scripts/test.ps1
 
 The STT lockfile is intentionally absent from the pushed commit. The command above only works where the local untracked file is available. Review and pin a complete approved lock before making fresh setup reproducible. Optional LLM setup and benchmarks do not change the mock application default.
 
+### Blank page report and launcher fix
+
+User reported Chrome opening the local site with no visible text on both landing and setup pages. Updated scripts/try-local.ps1 to wait for HTTP 200 from the app and Flutter bootstrap before opening Chrome in a fresh window. PowerShell parser check passed. scripts/smoke.py passed again with both presenter samples and the full workflow. The exact user Chrome profile could not be reproduced, so the cause is not confirmed. Close old server windows before retrying the launcher. If the display is still blank, collect Chrome console/page errors and check current port listeners.
+
 ### Presenter choice and local trial, 30 December 2026
 
 User chose Female (Lily, preselected) and Male (Lewis). Other six retained for auditions. Flutter setup, presenter, interview, review and tests updated. Backend presenters.py, projects, providers, main, interview dependencies, production, render and store v10 now pin the choice to each new project. Approval binds voice and audio bytes. Existing projects still use tones. Scripted only. P1-04 still pending.
