@@ -10,6 +10,7 @@ class LifeInEightSongs extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Life in Eight Songs',
+    theme: ThemeData(fontFamily: 'Roboto'),
     debugShowCheckedModeBanner: false,
     home: Scaffold(
       backgroundColor: const Color(0xff143a39),

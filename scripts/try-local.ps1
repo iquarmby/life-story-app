@@ -3,13 +3,11 @@ Set-Location -LiteralPath "$PSScriptRoot\.."
 $root = (Get-Location).Path
 $python = Join-Path $root '.venv\Scripts\python.exe'
 if (!(Test-Path -LiteralPath $python)) { throw 'Run scripts/setup.ps1 first.' }
-if (!(Test-Path app/build/web/main.dart.js)) {
-    Push-Location app
-    try {
-        flutter build web --no-pub --no-web-resources-cdn --pwa-strategy=none
-        if ($LASTEXITCODE) { throw 'Flutter build failed.' }
-    } finally { Pop-Location }
-}
+Push-Location app
+try {
+    flutter build web --no-pub --no-web-resources-cdn --pwa-strategy=none
+    if ($LASTEXITCODE) { throw 'Flutter build failed.' }
+} finally { Pop-Location }
 if (Get-NetTCPConnection -State Listen -LocalPort 5173,8000 -ErrorAction SilentlyContinue) {
     throw 'Ports 5173 or 8000 are in use. Close earlier test server windows before starting again.'
 }
@@ -36,7 +34,8 @@ Start-Process -FilePath $python -WorkingDirectory $root -ArgumentList '-m http.s
         try {
             $page = Invoke-WebRequest -Uri 'http://localhost:5173/' -TimeoutSec 2
             $bootstrap = Invoke-WebRequest -Uri 'http://localhost:5173/flutter_bootstrap.js' -TimeoutSec 2
-            if ($page.StatusCode -eq 200 -and $bootstrap.StatusCode -eq 200 -and $page.Content.Contains('flutter_bootstrap.js')) {
+            $script = Invoke-WebRequest -Uri 'http://localhost:5173/main.dart.js' -TimeoutSec 2
+            if ($page.StatusCode -eq 200 -and $bootstrap.StatusCode -eq 200 -and $script.StatusCode -eq 200 -and $page.Content.Contains('flutter_bootstrap.js')) {
                 $ready = $true
                 break
             }

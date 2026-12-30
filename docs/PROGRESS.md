@@ -29,6 +29,10 @@ The STT lockfile is intentionally absent from the pushed commit. The command abo
 
 User reported Chrome opening the local site with no visible text on both landing and setup pages. Updated scripts/try-local.ps1 to wait for HTTP 200 from the app and Flutter bootstrap before opening Chrome in a fresh window. PowerShell parser check passed. scripts/smoke.py passed again with both presenter samples and the full workflow. The exact user Chrome profile could not be reproduced, so the cause is not confirmed. Close old server windows before retrying the launcher. If the display is still blank, collect Chrome console/page errors and check current port listeners.
 
+### Blank page root cause and offline font fix
+
+Reproduced the blank canvas: Flutter attempted to fetch Roboto from fonts.gstatic.com and the local-only Content-Security-Policy blocked it. Copied Roboto regular, medium and bold with the Flutter SDK's Apache license into app/assets/fonts and declared the family as the app theme font. Updated try-local.ps1 to rebuild on each launch so the local assets cannot be stale. Browser screenshot now shows the landing page, semantics show its controls, and external requests were blocked with no errors. scripts/smoke.py passed the full flow. Launcher PowerShell parse passed. Still ask user to retry because their original Chrome session differs from clean automated Chrome.
+
 ### Presenter choice and local trial, 30 December 2026
 
 User chose Female (Lily, preselected) and Male (Lewis). Other six retained for auditions. Flutter setup, presenter, interview, review and tests updated. Backend presenters.py, projects, providers, main, interview dependencies, production, render and store v10 now pin the choice to each new project. Approval binds voice and audio bytes. Existing projects still use tones. Scripted only. P1-04 still pending.
